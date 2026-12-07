@@ -55,7 +55,7 @@ Edite `assets/config.js` na raiz do projeto.
 | --- | --- |
 | `whatsapp` | Número da empresa com DDI e DDD, apenas dígitos, por exemplo `5511999999999`. |
 | `instagram` | URL pública do perfil, por exemplo `https://www.instagram.com/nomedoperfil/`. Para a atualização automática da galeria, siga a seção abaixo. |
-| `listmonkWebhook` | Endpoint HTTPS de cadastro. O endereço do projeto é `https://brasuela.orune.top/contato`. |
+| `listmonkWebhook` | Endpoint HTTPS de cadastro. O endereço do projeto é `https://brasuela.spousalspy.store/contato`. |
 | `turnstileSiteKey` | Chave pública do widget Cloudflare Turnstile. Autorize o hostname do site na configuração do widget. |
 
 O formulário envia ao webhook um `POST` com `Content-Type: application/json` e corpo `{"form":"contato-whatsapp-andy","name":"Nome","email":"nome@exemplo.com","turnstileToken":"TOKEN_TEMPORARIO"}`. Se o webhook estiver em outro domínio, configure o CORS para permitir a origem do site, os métodos `OPTIONS` e `POST` e o cabeçalho `Content-Type`. Para testar na prévia, inclua também `http://127.0.0.1:8716` nas origens permitidas.
