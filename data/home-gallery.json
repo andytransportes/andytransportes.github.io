@@ -1,0 +1,122 @@
+[
+  {
+    "src": "assets/imagens/destaques/01.webp",
+    "alt": "Caminhão azul com guindaste articulado em um pátio industrial",
+    "caption": "Munck em pátio industrial",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/02.webp",
+    "alt": "Máquina CNC acomodada sobre uma carroceria plataforma",
+    "caption": "Transporte de máquina CNC",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/03.webp",
+    "alt": "Viga de aço suspensa junto a uma estrutura metálica",
+    "caption": "Posicionamento de viga metálica",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/04.webp",
+    "alt": "Empilhadeira posicionada junto a uma caixa de madeira de grande porte",
+    "caption": "Carregamento de caixa de madeira",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/05.webp",
+    "alt": "Motor industrial de grande porte acomodado sobre um caminhão",
+    "caption": "Transporte de motor industrial",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/06.webp",
+    "alt": "Escultura de mármore protegida por uma caixa de madeira",
+    "caption": "Transporte de escultura",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/07.webp",
+    "alt": "Transformador elétrico sobre uma carreta junto a uma subestação",
+    "caption": "Transporte de transformador",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/08.webp",
+    "alt": "Gerador amarelo içado por um guindaste de caminhão",
+    "caption": "Descarga de gerador",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/09.webp",
+    "alt": "Tanque cilíndrico de aço transportado em uma carreta",
+    "caption": "Transporte de tanque industrial",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/10.webp",
+    "alt": "Colheitadeira verde transportada em uma plataforma",
+    "caption": "Transporte de máquina agrícola",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/11.webp",
+    "alt": "Motor a jato apoiado em um berço de transporte",
+    "caption": "Transporte de motor aeronáutico",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/12.webp",
+    "alt": "Máquina industrial suspensa em um galpão",
+    "caption": "Movimentação em fábrica",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/13.webp",
+    "alt": "Prensa industrial verde apoiada em bases de movimentação",
+    "caption": "Movimentação de prensa",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/14.webp",
+    "alt": "Perfis de aço empilhados sob uma ponte rolante",
+    "caption": "Pátio de estruturas metálicas",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/15.webp",
+    "alt": "Painel de concreto içado em um canteiro de obras",
+    "caption": "Içamento de pré-moldado",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/16.webp",
+    "alt": "Equipamento metálico de envase em instalação industrial",
+    "caption": "Linha de envase",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/17.webp",
+    "alt": "Bobina de papel em uma linha industrial",
+    "caption": "Equipamento para fábrica de papel",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/18.webp",
+    "alt": "Escavadeira amarela sobre uma plataforma em um canteiro de obras",
+    "caption": "Transporte de escavadeira",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/19.webp",
+    "alt": "Bomba azul suspensa por uma ponte rolante",
+    "caption": "Içamento de bomba industrial",
+    "illustrative": true
+  },
+  {
+    "src": "assets/imagens/destaques/20.webp",
+    "alt": "Caminhão plataforma estacionado em um pátio ao pôr do sol",
+    "caption": "Caminhão plataforma em pátio",
+    "illustrative": true
+  }
+]

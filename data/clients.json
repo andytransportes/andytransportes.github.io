@@ -1,0 +1,218 @@
+[
+  {
+    "name": "ABB",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/abb.webp",
+    "source": "https://abb.com"
+  },
+  {
+    "name": "Ajinomoto",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/ajinomoto.webp",
+    "source": "https://ajinomoto.com.br"
+  },
+  {
+    "name": "Ambev",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/ambev.webp",
+    "source": "https://ri.ambev.com.br/visao-geral/sonho-gente-cultura/"
+  },
+  {
+    "name": "BASF",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/basf.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/BASF-Logo_bw.svg"
+  },
+  {
+    "name": "Bosch",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/bosch.webp",
+    "source": "https://bosch.com.br"
+  },
+  {
+    "name": "Braskem",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/braskem.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo_of_Braskem.svg"
+  },
+  {
+    "name": "Bridgestone",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/bridgestone.webp",
+    "source": "https://bridgestone.com.br"
+  },
+  {
+    "name": "Caterpillar",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/cat.webp",
+    "source": "https://cat.com"
+  },
+  {
+    "name": "Embraer",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/embraer.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Embraer_logo.svg"
+  },
+  {
+    "name": "Exército Brasileiro",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/eb.webp",
+    "source": "https://eb.mil.br"
+  },
+  {
+    "name": "Força Aérea Brasileira",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/fab.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_arms_of_the_Brazilian_Air_Force.svg"
+  },
+  {
+    "name": "Ford",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/ford.webp",
+    "source": "https://ford.com"
+  },
+  {
+    "name": "General Motors",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/gm.webp",
+    "source": "https://gm.com"
+  },
+  {
+    "name": "Gerdau",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/gerdau.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Gerdau_logo_%282011%29.svg"
+  },
+  {
+    "name": "Goodyear",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/goodyear.webp",
+    "source": "https://goodyear.com"
+  },
+  {
+    "name": "Honda",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/honda.webp",
+    "source": "https://honda.com.br"
+  },
+  {
+    "name": "John Deere",
+    "confirmed": true,
+    "source": "https://www.deere.com/resource/image/636758/landscape_ratio4x3/368/276/c614719693f2f974cf006bcb32db2d6a/6061E5E7EF5253BDC03C8B00578E19DB/john-deere-logo-2000-ddc-png.webp",
+    "logo": "assets/imagens/clientes/deere.webp"
+  },
+  {
+    "name": "Klabin",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/klabin.webp",
+    "source": "https://klabin.com.br"
+  },
+  {
+    "name": "Leo Madeiras",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/leomadeiras.webp",
+    "source": "https://leomadeiras.com.br"
+  },
+  {
+    "name": "Marinha do Brasil",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/marinha.webp",
+    "source": "https://marinha.mil.br"
+  },
+  {
+    "name": "Mercedes-Benz",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/mercedes-benz-trucks.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_Logo_2010.svg"
+  },
+  {
+    "name": "Nestlé",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/nestle.webp",
+    "source": "https://nestle.com.br"
+  },
+  {
+    "name": "Novelis",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/novelis.webp",
+    "source": "https://novelis.com"
+  },
+  {
+    "name": "Pirelli",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/pirelli.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Pirelli_-_logo_full_%28Italy%2C_1997%29.svg"
+  },
+  {
+    "name": "Raízen",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/raizen.webp",
+    "source": "https://raizen.com.br"
+  },
+  {
+    "name": "Scania",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/scania.webp",
+    "source": "https://scania.com"
+  },
+  {
+    "name": "Schneider Electric",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/se.webp",
+    "source": "https://se.com"
+  },
+  {
+    "name": "SENAI",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/senai.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/SENAI_S%C3%A3o_Paulo_logo.png"
+  },
+  {
+    "name": "Siemens",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/siemens.webp",
+    "source": "https://siemens.com"
+  },
+  {
+    "name": "Suzano",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/suzano.webp",
+    "source": "https://suzano.com.br"
+  },
+  {
+    "name": "Tetra Pak",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/tetrapak.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/TetraPak-Logo_EN.svg"
+  },
+  {
+    "name": "Toyota",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/toyota.webp",
+    "source": "https://toyota.com.br"
+  },
+  {
+    "name": "Volkswagen",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/vw.webp",
+    "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Volkswagen_logo_2019.svg"
+  },
+  {
+    "name": "Votorantim Cimentos",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/votorantimcimentos.webp",
+    "source": "https://votorantimcimentos.com.br"
+  },
+  {
+    "name": "WEG",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/weg.webp",
+    "source": "https://weg.net"
+  },
+  {
+    "name": "Ypê",
+    "confirmed": true,
+    "logo": "assets/imagens/clientes/ype.webp",
+    "source": "https://ype.ind.br"
+  }
+]
