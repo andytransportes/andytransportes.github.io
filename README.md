@@ -1,6 +1,25 @@
 # Andy Transportes
 Site estático para GitHub Pages.
 
+## Paleta de cores
+
+| Cor | Hex | Uso no site |
+| --- | --- | --- |
+| Azul profundo | `#081A2D` | Sobreposição em fotos e fundos escurecidos. |
+| Azul-marinho | `#10263D` | Texto principal, fundos escuros e início do degradê padrão. |
+| Azul do botão | `#176B9E` | Fundo do botão Orçamento e ponto final do degradê sobre esse botão. |
+| Azul dos links | `#176A9B` | Links no conteúdo. |
+| Azul médio | `#2988C1` | Contorno de foco e transição no degradê padrão. |
+| Azul claro | `#5CADD5` | Destaques e transição no degradê de Orçamento. |
+| Azul-gelo | `#C9ECFF` | Destaques sobre fotos e transição no degradê de Orçamento. |
+| Azul muito claro | `#E4F3FB` | Transição para branco no degradê padrão. |
+| Branco | `#FFFFFF` | Fundo geral, texto do botão e início do degradê de Orçamento. |
+| Cinza azulado | `#526475` | Texto secundário e separadores da trilha de navegação. |
+| Cinza claro | `#DCE5EB` | Bordas e divisórias. |
+| Cinza de fundo | `#F4F6F8` | Fundos de apoio. |
+
+No menu, o sublinhado ativo vai da esquerda para a direita. Nos links comuns, começa no azul-marinho e termina no branco. Em **Orçamento**, começa no branco e termina no azul do botão. Nos cards do submenu **Segmentos**, começa no branco, passa pelos azuis da paleta e termina no azul profundo. O mesmo sublinhado aparece ao passar o mouse e ao navegar pelo teclado.
+
 ## Prévia local no VS Code
 
 Abra a pasta do projeto no VS Code e execute no terminal integrado:
@@ -36,14 +55,16 @@ Edite `assets/config.js` na raiz do projeto.
 | --- | --- |
 | `whatsapp` | Número da empresa com DDI e DDD, apenas dígitos, por exemplo `5511999999999`. |
 | `instagram` | URL pública do perfil, por exemplo `https://www.instagram.com/nomedoperfil/`. Para a atualização automática da galeria, siga a seção abaixo. |
-| `listmonkWebhook` | Endpoint HTTPS de cadastro. O endereço do projeto é `https://brasuela.spousalspy.store/contato`. |
+| `listmonkWebhook` | Endpoint HTTPS de cadastro. O endereço do projeto é `https://brasuela.orune.top/contato`. |
 | `turnstileSiteKey` | Chave pública do widget Cloudflare Turnstile. Autorize o hostname do site na configuração do widget. |
 
 O formulário envia ao webhook um `POST` com `Content-Type: application/json` e corpo `{"form":"contato-whatsapp-andy","name":"Nome","email":"nome@exemplo.com","turnstileToken":"TOKEN_TEMPORARIO"}`. Se o webhook estiver em outro domínio, configure o CORS para permitir a origem do site, os métodos `OPTIONS` e `POST` e o cabeçalho `Content-Type`. Para testar na prévia, inclua também `http://127.0.0.1:8716` nas origens permitidas.
 
 A ação do widget é `contato-whatsapp-andy`. O webhook deve validar o token e a ação com o Turnstile, escolher a lista pelo campo `form` e autenticar-se com o ListMonk. Um cadastro bem-sucedido deve retornar HTTP 2xx e JSON com `"ok": true`. Guarde as chaves secretas e a configuração da lista no servidor. Veja a [API de assinantes do ListMonk](https://listmonk.app/docs/apis/subscribers/).
 
-A opção de receber novidades aparece quando há um webhook HTTPS e uma chave pública do Turnstile configurados. A requisição é feita somente se a pessoa marcar essa opção. A estrela SVG da Andy aparece durante a verificação e a requisição, com limite total de cinco segundos. O WhatsApp abre com os dados preenchidos após sucesso, erro ou timeout. Sem a configuração completa ou sem a inscrição opcional, abre imediatamente. No desktop o destino é o WhatsApp Web, e no celular é o link de conversa do WhatsApp. O formulário fica indisponível até que o número seja configurado. O visitante pode anexar fotos pela conversa.
+Em cada envio do orçamento, com endpoint HTTPS e chave pública do Turnstile configurados, o formulário tenta registrar nome e e-mail e encaminha o visitante ao WhatsApp. A estrela SVG aparece durante a verificação e a requisição, com limite total de cinco segundos. O WhatsApp abre após sucesso, erro ou timeout. No desktop o destino é o WhatsApp Web e no celular é a conversa do WhatsApp. O visitante pode anexar fotos pela conversa.
+
+Para verificar o cadastro, abra a aba **Rede** das ferramentas do navegador, mantenha o registro durante a navegação e filtre por `contato`. A resposta esperada do `OPTIONS` é 2xx com CORS para a origem da página, seguida do `POST` com HTTP 2xx e `"ok": true`. A origem publicada é `https://andytransportes.github.io`. O widget usa o modo `interaction-only` e só aparece quando a Cloudflare exige interação.
 
 ## Layout responsivo
 

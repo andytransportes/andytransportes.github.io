@@ -8,7 +8,7 @@
 ## Site
 
 - [ ] Confirmar o endereço público do site e verificar se a página de privacidade abre por esse endereço.
-- [ ] Ativar o virtual host e a rota `/contato` no Tunnel, preencher a chave pública do Turnstile e testar a inscrição no ListMonk e a abertura do WhatsApp.
+- [ ] Autorizar `https://andytransportes.github.io` no CORS de `/contato`, publicar a configuração com a chave pública do Turnstile e testar o cadastro no ListMonk e a abertura do WhatsApp de ponta a ponta.
 - [ ] Conferir o formulário de orçamento publicado em celular e desktop.
 
 ## Instagram

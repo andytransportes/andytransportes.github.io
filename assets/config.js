@@ -4,7 +4,7 @@ window.ANDY = {
   // URL pública do perfil da empresa.
   instagram: "",
   // Endpoint HTTPS de inscrição no ListMonk.
-  listmonkWebhook: "https://brasuela.spousalspy.store/contato",
+  listmonkWebhook: "https://brasuela.orune.top/contato",
   // Chave pública do widget Cloudflare Turnstile deste site.
-  turnstileSiteKey: ""
+  turnstileSiteKey: "0x4AAAAAAGkoWIu65Y0uCB81"
 };

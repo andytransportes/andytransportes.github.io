@@ -6,11 +6,89 @@ const navigation = document.querySelector('body > header nav');
 const whatsappConfigured = /^\d{10,15}$/.test(cfg.whatsapp || '');
 
 if (menu && navigation) {
+  const segmentsLink = navigation.querySelector('a[href$="/segmentos/"]');
+  const segments = [
+    ['transporte-e-movimentacao-industrial', 'Transporte e movimentação industrial', 'operacoes/industrial.webp'],
+    ['aeronautica-automobilismo-e-espaco', 'Aeronáutica, automobilismo e espaço', 'operacoes/aeronautica.webp'],
+    ['energia-e-industria-quimica', 'Energia e indústria química', 'operacoes/energia.webp'],
+    ['construcao-e-infraestrutura', 'Construção e infraestrutura', 'operacoes/construcao.webp'],
+    ['arte-cultura-e-cargas-especiais', 'Arte, cultura e cargas especiais', 'operacoes/arte.webp'],
+    ['arquitetura-e-paisagismo', 'Arquitetura e paisagismo', 'servicos/transporte-para-arquitetura-e-paisagismo.webp'],
+    ['alimentos-e-bebidas', 'Alimentos e bebidas', 'operacoes/alimentos.webp'],
+    ['papel-e-celulose', 'Papel e celulose', 'operacoes/papel.webp'],
+    ['agroindustria', 'Agroindústria', 'operacoes/agro.webp'],
+    ['saude-e-laboratorios', 'Saúde e laboratórios', 'operacoes/saude.webp']
+  ];
+  const group = document.createElement('div');
+  group.className = 'segments-menu';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'segments-menu-toggle';
+  trigger.setAttribute('aria-label', 'Submenu de segmentos');
+  trigger.setAttribute('aria-controls', 'segments-menu-panel');
+
+  const panel = document.createElement('div');
+  panel.className = 'segments-menu-panel';
+  panel.id = 'segments-menu-panel';
+  const cards = document.createElement('ul');
+  cards.className = 'wrap segments-menu-grid';
+  for (const [slug, title, photo] of segments) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = new URL('segmentos/' + slug + '/', siteUrl);
+    const image = document.createElement('img');
+    image.src = new URL('assets/imagens/' + photo, siteUrl);
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const label = document.createElement('span');
+    label.textContent = title;
+    link.append(image, label);
+    item.append(link);
+    cards.append(item);
+  }
+
+  const canHover = matchMedia('(width > 1024px) and (any-hover: hover)');
+  function setSegmentsOpen(open) {
+    panel.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  }
+  if (segmentsLink) {
+    setSegmentsOpen(false);
+    segmentsLink.before(group);
+    panel.append(cards);
+    group.append(segmentsLink, trigger, panel);
+    group.addEventListener('pointerenter', event => {
+      if (canHover.matches && event.pointerType === 'mouse') setSegmentsOpen(true);
+    });
+    group.addEventListener('pointerleave', event => {
+      if (canHover.matches && event.pointerType === 'mouse' && !group.contains(document.activeElement)) {
+        setSegmentsOpen(false);
+      }
+    });
+    group.addEventListener('focusout', event => {
+      if (!group.contains(event.relatedTarget) && !group.matches(':hover')) setSegmentsOpen(false);
+    });
+    trigger.addEventListener('click', () => setSegmentsOpen(panel.hidden));
+    document.addEventListener('pointerdown', event => {
+      if (!group.contains(event.target)) setSegmentsOpen(false);
+    });
+    canHover.addEventListener('change', () => setSegmentsOpen(false));
+  }
+
   menu.addEventListener('click', () => {
-    menu.setAttribute('aria-expanded', navigation.classList.toggle('open'));
+    const open = navigation.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+    if (!open) setSegmentsOpen(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !navigation.classList.contains('open')) return;
+    if (event.key !== 'Escape') return;
+    if (segmentsLink && !panel.hidden) {
+      setSegmentsOpen(false);
+      if (group.contains(document.activeElement)) trigger.focus();
+      return;
+    }
+    if (!navigation.classList.contains('open')) return;
     navigation.classList.remove('open');
     menu.setAttribute('aria-expanded', 'false');
     menu.focus();
@@ -37,12 +115,33 @@ document.querySelectorAll('a[data-wa]').forEach(link => {
 const leadFormId = 'contato-whatsapp-andy';
 const listmonkConfigured = /^https:\/\//i.test(cfg.listmonkWebhook || '') && !!cfg.turnstileSiteKey?.trim();
 
-function getTurnstileToken(container, signal) {
+function loadTurnstile() {
+  return new Promise((resolve, reject) => {
+    if (window.turnstile?.render) {
+      window.turnstile.ready(resolve);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => {
+      if (window.turnstile?.ready) window.turnstile.ready(resolve);
+      else reject(new Error('Script do Turnstile indisponível.'));
+    };
+    script.onerror = () => reject(new Error('Não foi possível carregar o Turnstile.'));
+    document.head.append(script);
+  });
+}
+
+function getTurnstileToken(container, signal, turnstileReady) {
   return new Promise((resolve, reject) => {
     let widgetId;
-    let script;
-    const fail = () => reject(new Error('Verificação do Turnstile indisponível.'));
-    signal.addEventListener('abort', fail, { once: true });
+    const fail = code => reject(new Error(code ? 'Verificação do Turnstile falhou: ' + code : 'Verificação do Turnstile indisponível.'));
+    if (signal.aborted) {
+      fail();
+      return;
+    }
+    signal.addEventListener('abort', () => reject(new Error('Tempo limite da verificação excedido.')), { once: true });
 
     function render() {
       if (signal.aborted) return;
@@ -65,27 +164,20 @@ function getTurnstileToken(container, signal) {
 
     signal.addEventListener('abort', () => {
       if (widgetId != null) window.turnstile.remove(widgetId);
-      script?.remove();
     }, { once: true });
 
-    if (window.turnstile?.render) {
-      render();
-      return;
-    }
-    script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = () => window.turnstile?.ready ? window.turnstile.ready(render) : fail();
-    script.onerror = fail;
-    document.head.append(script);
+    turnstileReady.then(ready => {
+      if (ready) render();
+      else fail('script indisponível');
+    }, reject);
   });
 }
 
-async function sendQuoteLead(name, email, turnstileContainer) {
+async function sendQuoteLead(name, email, turnstileContainer, turnstileReady) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const turnstileToken = await getTurnstileToken(turnstileContainer, controller.signal);
+    const turnstileToken = await getTurnstileToken(turnstileContainer, controller.signal, turnstileReady);
     const response = await fetch(cfg.listmonkWebhook, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -96,7 +188,7 @@ async function sendQuoteLead(name, email, turnstileContainer) {
     });
     const result = await response.json().catch(() => null);
     if (!response.ok || result?.ok !== true) {
-      throw new Error(result?.message ?? 'Não foi possível cadastrar o contato.');
+      throw new Error('O endpoint não confirmou o cadastro (HTTP ' + response.status + ').');
     }
   } finally {
     clearTimeout(timeout);
@@ -113,13 +205,10 @@ if (quoteForm) {
   const country = quoteForm.elements.namedItem('country');
   const name = quoteForm.elements.namedItem('name');
   const phone = quoteForm.elements.namedItem('phone');
-  const updates = quoteForm.elements.namedItem('updates');
+  const turnstileReady = whatsappConfigured && listmonkConfigured
+    ? loadTurnstile().then(() => true, () => false)
+    : null;
   let sending = false;
-
-  if (listmonkConfigured) {
-    updates.disabled = false;
-    updates.closest('label').hidden = false;
-  }
 
   name.addEventListener('input', event => {
     if (!event.isComposing) name.value = name.value.replace(/[^\p{L}\p{M} '’\-]/gu, '');
@@ -172,12 +261,12 @@ if (quoteForm) {
     sending = true;
     submit.disabled = true;
     try {
-      if (listmonkConfigured && updates.checked) {
+      if (turnstileReady) {
         progress.hidden = false;
-        await sendQuoteLead(fields.get('name').trim(), fields.get('email').trim(), turnstileContainer);
+        await sendQuoteLead(fields.get('name').trim(), fields.get('email').trim(), turnstileContainer, turnstileReady);
       }
-    } catch {
-      // A inscrição opcional não impede o orçamento pelo WhatsApp.
+    } catch (error) {
+      console.warn('Cadastro de orçamento não confirmado:', error.message);
     } finally {
       location.assign(whatsapp);
     }
