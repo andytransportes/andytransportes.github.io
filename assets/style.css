@@ -11,6 +11,17 @@
 
 /* Home photography and shared contact control */
 .logo { width: clamp(160px, 18vw, 310px); }
+body > header .nav > a { padding-block: clamp(10px, 1vw, 24px); }
+
+:root { --divider-colors: #10263d, #2988c1 40%, #e4f3fb 77%, #fff; }
+
+@media (width > 1024px) {
+  body > header { box-shadow: none; }
+  body > header .nav > nav {
+    align-self: stretch;
+    background: linear-gradient(to left, var(--divider-colors)) bottom / 100% 2px no-repeat;
+  }
+}
 #secao-2 .home-solutions {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -213,7 +224,7 @@
   position: absolute;
   inset: 0 var(--gutter) auto;
   height: 2px;
-  background: linear-gradient(90deg, #10263d, #2988c1 40%, #e4f3fb 77%, #fff);
+  background: linear-gradient(to right, var(--divider-colors));
 }
 .catalog-card .catalog-service { height: 100%; }
 
@@ -228,8 +239,21 @@
   #secao-3 .clients { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.service-catalog h2 a { color: inherit; text-decoration: underline; text-decoration-color: #5cadd5; text-underline-offset: .18em; }
-.service-catalog h2 a:hover { text-decoration-color: currentColor; }
+.service-catalog h2 a,
+.service-catalog .service-link-label {
+  text-decoration: none;
+  background: linear-gradient(to right, var(--divider-colors)) bottom / 100% 2px no-repeat;
+  padding-block-end: .1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.service-catalog h2 a { color: inherit; }
+.service-catalog h2 a:hover,
+.service-catalog .card:hover .service-link-label {
+  background-size: 100% 3px;
+}
+
+.privacy-content > p { max-width: none; }
 .sector-index > div { min-width: 0; scroll-margin-top: 155px; }
 .sector-index .segment-photo { height: 100%; }
 .sector-summary { padding: 18px 22px; }
