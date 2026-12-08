@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r assets data faq galeria orcamento privacidade segmentos seguranca servicos sobre _site/
-          cp .nojekyll index.html 404.html manifest.webmanifest robots.txt sw.js _site/
+          cp .nojekyll index.html 404.html ads.txt googlec4eb716e8ec4af54.html manifest.webmanifest robots.txt sw.js _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
       - name: Sincronizar publicações
         env:

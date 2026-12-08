@@ -4,12 +4,16 @@
 
 - [ ] Vincular o WhatsApp da Andy Transportes (+55 11 99902-1838) à página do Facebook e confirmar o vínculo com o código de uso único (OTP) enviado durante o processo.
 - [ ] Na seção **Sobre** da página do Facebook, adicionar o link público da política de privacidade do site. Usar a URL completa da página `/privacidade/` e testar o acesso.
+- [x] Definir o nome de usuário da página Andy Transportes no Facebook e colocar a URL pública no campo `facebook` de `assets/config.js`.
 
 ## Site
 
 - [ ] Confirmar o endereço público do site e verificar se a página de privacidade abre por esse endereço.
 - [ ] Autorizar `https://andytransportes.github.io` no CORS de `/contato`, publicar a configuração com a chave pública do Turnstile e testar o cadastro no ListMonk e a abertura do WhatsApp de ponta a ponta.
 - [ ] Conferir o formulário de orçamento publicado em celular e desktop.
+- [x] Implementar Consent Mode v2 no modo básico para medição, com aceite, recusa e alteração da escolha.
+- [ ] Configurar os IDs de GA4, GTM e Clarity que serão usados e testar os sinais com as tags reais.
+- [ ] Quando o AdSense for habilitado, configurar a preferência de publicidade e limitar a tag ao orçamento e às páginas individuais de serviço.
 
 ### Hierarquia e semântica HTML
 

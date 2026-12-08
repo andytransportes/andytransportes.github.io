@@ -208,6 +208,44 @@ async function tryQuoteLeadEndpoint(endpoint, name, email, turnstileContainer, t
 }
 
 const quoteForm = document.querySelector('#quote-form');
+const privacyDialog = document.querySelector('#quote-privacy-dialog');
+if (quoteForm && privacyDialog?.showModal) {
+  const privacyLink = quoteForm.querySelector('#quote-privacy-link');
+  const privacyContent = privacyDialog.querySelector('#quote-privacy-content');
+  const privacyStatus = privacyDialog.querySelector('#quote-privacy-status');
+  let loadingPrivacy = false;
+  let privacyLoaded = false;
+
+  privacyLink.setAttribute('aria-haspopup', 'dialog');
+  privacyLink.addEventListener('click', async event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    privacyDialog.showModal();
+    if (loadingPrivacy || privacyLoaded) return;
+
+    loadingPrivacy = true;
+    privacyStatus.textContent = 'Carregando a política de privacidade…';
+    try {
+      const response = await fetch(privacyLink.href);
+      if (!response.ok) throw new Error('Não foi possível carregar a política de privacidade.');
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const policy = page.querySelector('.privacy-content');
+      if (!policy) throw new Error('A política de privacidade está indisponível.');
+      policy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+      policy.querySelectorAll('a[href]').forEach(link => {
+        link.href = new URL(link.getAttribute('href'), response.url || privacyLink.href);
+      });
+      privacyContent.replaceChildren(...policy.children);
+      privacyStatus.textContent = '';
+      privacyLoaded = true;
+    } catch {
+      privacyStatus.textContent = 'Não foi possível carregar a política agora. Use o link abaixo para abrir a página completa.';
+    } finally {
+      loadingPrivacy = false;
+    }
+  });
+}
+
 if (quoteForm) {
   const submit = quoteForm.querySelector('button[type="submit"]');
   const progress = document.querySelector('#quote-progress');
@@ -301,7 +339,15 @@ if (/^https:\/\/www\.instagram\.com\/[\w.]+\/?$/.test(cfg.instagram || '')) {
   document.querySelectorAll('[data-instagram]').forEach(link => {
     link.href = cfg.instagram;
     link.hidden = false;
-    link.rel = 'noopener';
+    link.relList.add('noopener');
+  });
+}
+
+const facebook = cfg.facebook?.trim();
+if (/^https:\/\/(?:(?:www|web)\.)?facebook\.com\/[^\s/]+/i.test(facebook || '')) {
+  document.querySelectorAll('[data-facebook]').forEach(link => {
+    link.href = facebook;
+    link.hidden = false;
   });
 }
 

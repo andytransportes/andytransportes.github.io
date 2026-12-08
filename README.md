@@ -48,6 +48,10 @@ Edite `assets/config.js` na raiz do projeto.
 | --- | --- |
 | `whatsapp` | Número da empresa com DDI e DDD, apenas dígitos, por exemplo `5511999999999`. |
 | `instagram` | URL pública do perfil, por exemplo `https://www.instagram.com/nomedoperfil/`. Para a atualização automática da galeria, siga a seção abaixo. |
+| `facebook` | URL pública completa da página da Andy no Facebook. O item aparece no rodapé após preencher esse campo. |
+| `googleAnalyticsId` | ID de medição do GA4 (`G-…`). Com GTM configurado, publique a tag GA4 pelo contêiner. |
+| `googleTagManagerId` | ID do contêiner do GTM (`GTM-…`). O site só o carrega depois de um aceite de análise. |
+| `clarityProjectId` | ID do projeto do Microsoft Clarity. Configure o modo de consentimento no projeto e uma única instalação da tag. |
 | `listmonkWebhook` | Array de URLs HTTPS de cadastro, em ordem de preferência. O primeiro endereço é `https://brasuela.spousalspy.store/contato`. |
 | `turnstileSiteKey` | Chave pública do widget Cloudflare Turnstile. Autorize o hostname do site na configuração do widget. |
 
@@ -86,6 +90,14 @@ As medidas abaixo são larguras da janela em pixels CSS. O layout foi planejado 
 | A partir de 3500 px | A área de conteúdo pode chegar a 3200 px, com escala maior para TVs e monitores amplos. |
 
 O CSS amplia os alvos de toque em dispositivos com ponteiro impreciso e respeita a preferência por movimento reduzido, inclusive na estrela do orçamento. Os DDI do formulário seguem os códigos geográficos do plano E.164, com nomes em português e bandeiras que dependem do suporte a emoji do dispositivo.
+
+## Consentimento de medição
+
+O site usa o Google Consent Mode v2 no modo básico. Analytics e Clarity só carregam após o aceite de análise, e os sinais de publicidade permanecem negados. Sem IDs de medição configurados, o painel e o botão de preferências ficam ocultos. A preferência de análise é compartilhada pelas páginas do mesmo domínio e pode ser alterada no rodapé. Ao revogar depois de carregar as tags, a página é recarregada para desligar os scripts.
+
+Se usar GTM, publique apenas as tags de análise previstas nesta etapa. Configure o GA4 no GTM quando usar os dois IDs. Instale o Clarity pelo site ou pelo GTM, conforme a configuração escolhida. Para usar a integração nativa com a API de consentimento do Clarity, preencha `clarityProjectId` e mantenha essa tag fora do contêiner.
+
+O orçamento e sua verificação de segurança pelo Turnstile seguem o fluxo próprio, independentemente das preferências de análise. Quando houver AdSense, trate publicidade como uma escolha separada e restrinja a tag ao orçamento e às páginas individuais de serviço. O catálogo de serviços e as páginas de segmento ficam fora desse escopo.
 
 ## Galeria automática do Instagram
 

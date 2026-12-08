@@ -21,21 +21,53 @@ body > header .nav > a { padding-block: clamp(10px, 1vw, 24px); }
   --footer-blue: #10263d;
 }
 
-.foot .footer-quote,
 .footer-links a {
   width: fit-content;
-}
-.foot .footer-quote { background-color: transparent; }
-.foot .footer-quote:is(:hover, :focus-visible),
-.footer-links a {
+  padding-bottom: .14em;
   text-decoration: none;
-  background: linear-gradient(to right, #fff, #e4f3fb 18%, #c9ecff 32%, #5cadd5 50%, #2988c1 68%, var(--quote-button-blue) 82%, var(--footer-blue)) bottom / 100% 2px no-repeat content-box;
+  background: linear-gradient(to right, var(--divider-on-dark)) bottom / 100% 2px no-repeat content-box;
 }
-.foot .footer-quote:is(:hover, :focus-visible) {
-  background-image: linear-gradient(to right, var(--divider-on-dark));
-}
-.footer-links a { padding-bottom: .14em; }
 .footer-links a:is(:hover, :focus-visible) { background-size: 100% 3px; }
+.footer-links .consent-preferences {
+  display: block;
+  padding: 0 0 .14em;
+  border: 0;
+  background: linear-gradient(to right, var(--divider-on-dark)) bottom / 100% 2px no-repeat;
+  color: #d7e8f4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.service-steps { padding: 0; list-style: none; }
+.service-related-cards > article > .card { display: block; height: 100%; }
+
+.consent-panel {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  max-height: min(60dvh, 420px);
+  overflow: auto;
+  padding-block: 16px max(16px, env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 2px solid #2988c1;
+  box-shadow: 0 -6px 25px #10263d26;
+}
+.consent-panel h2 { margin: 0; font-size: 1.2em; }
+.consent-panel p { margin: .5em 0; }
+.consent-panel a { text-decoration: underline; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.consent-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #176b9e;
+  border-radius: 5px;
+  color: #10263d;
+  background: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.consent-actions button:hover { background: #e4f3fb; }
 
 body > header nav > a.btn { background-color: var(--quote-button-blue); }
 body > header nav > a:is(:hover, :focus-visible),
@@ -436,7 +468,30 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 .industrial-overview .industrial-topic h2 { font-size: clamp(24px, 2.5vw, 36px); margin-bottom: .6em; }
 .industrial-topic a:not(.btn) { text-decoration: underline; text-underline-offset: .17em; }
 
-.quote-form { max-width: 870px; }
+.quote-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: start;
+}
+.quote-social-links {
+  display: grid;
+  justify-items: start;
+  gap: .65em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quote-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+}
+.quote-social-links span[aria-hidden="true"] { width: 1.4em; text-align: center; }
+@media (max-width: 900px) {
+  .quote-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .quote-social { padding-block-start: 0; }
+}
 .quote-form fieldset {
   min-width: 0;
   margin: 0 0 22px;
@@ -485,7 +540,37 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 }
 .quote-form button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .quote-form button:disabled { opacity: .65; cursor: default; }
-.quote-form #quote-privacy { font-size: .9em; color: #42566a; }
+.quote-privacy-details { margin-block: 0 18px; color: #42566a; font-size: .9em; }
+.quote-privacy-details summary { cursor: pointer; font-weight: 700; }
+.quote-privacy-details p { margin-block: .45em 0; }
+.quote-privacy-dialog {
+  width: min(48rem, calc(100% - 32px));
+  max-height: 85dvh;
+  padding: 0;
+  border: 1px solid #cbdbe6;
+  border-radius: 12px;
+  background: #fff;
+  color: #10263d;
+}
+.quote-privacy-dialog::backdrop { background: #081a2dbb; }
+.quote-privacy-dialog aside { padding: clamp(16px, 3vw, 30px); }
+.quote-privacy-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.quote-privacy-dialog header h2 { margin: 0; }
+.quote-privacy-dialog header button {
+  padding: .45em .85em;
+  border: 1px solid #8096a6;
+  border-radius: 5px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.quote-privacy-dialog [role="status"]:empty { margin: 0; }
 .quote-progress { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 .quote-progress img {
   width: clamp(32px, 2em, 72px);
