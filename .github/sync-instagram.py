@@ -9,44 +9,70 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 
-def photo_entry(post):
+GRAPH_API = "https://graph.facebook.com/v27.0"
+
+
+def gallery_entry(post):
     media_type = post.get("media_type")
     if media_type not in {"IMAGE", "CAROUSEL_ALBUM", "VIDEO"}:
         return None
 
-    source = post.get("thumbnail_url" if media_type == "VIDEO" else "media_url", "")
+    is_video = media_type == "VIDEO" or post.get("media_product_type") == "REELS"
+    source = post.get("thumbnail_url" if is_video else "media_url") or ""
+    video_url = (post.get("media_url") or "") if is_video else ""
     permalink = (post.get("permalink") or "").split("?", 1)[0]
-    if urlsplit(source).scheme != "https" or not re.fullmatch(
-        r"https://(?:www\.)?instagram\.com/(?:p|reel)/[\w-]+/?", permalink
-    ):
+    if not re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/[\w-]+/?", permalink):
         return None
 
-    caption = " ".join((post.get("caption") or "").split())
-    if len(caption) > 240:
-        caption = caption[:237].rstrip() + "…"
-    return {
-        "src": source,
-        "alt": "Capa de um vídeo da Andy Transportes" if media_type == "VIDEO" else "Foto publicada pela Andy Transportes",
-        "caption": caption,
+    entry = {
+        "type": "video" if is_video else "photo",
+        "alt": "Vídeo publicado pela Andy Transportes" if is_video else "Foto publicada pela Andy Transportes",
         "instagramUrl": permalink,
     }
+    if urlsplit(source).scheme == "https":
+        entry["src"] = source
+    if urlsplit(video_url).scheme == "https":
+        entry["videoUrl"] = video_url
+    return entry
 
 
-def fetch_gallery(token):
-    query = urlencode({
-        "fields": "caption,media_type,media_url,thumbnail_url,permalink",
-        "limit": 50,
-    })
+def graph_get(token, path, params):
     request = Request(
-        "https://graph.instagram.com/me/media?" + query,
+        f"{GRAPH_API}/{path}?{urlencode(params)}",
         headers={"Authorization": "Bearer " + token},
     )
     with urlopen(request, timeout=25) as response:
-        result = json.load(response)
+        return json.load(response)
+
+
+def fetch_gallery(token, expected_username, account_id=""):
+    if account_id and not re.fullmatch(r"[0-9]+", account_id):
+        raise ValueError("INSTAGRAM_ACCOUNT_ID precisa ser o ID numérico do Instagram.")
+
+    if account_id:
+        account = graph_get(token, account_id, {"fields": "id,username"})
+        accounts = [account]
+    else:
+        assigned = graph_get(token, "me/assigned_instagram_accounts", {"fields": "id,username"})
+        accounts = assigned.get("data", [])
+    account = next((
+        item for item in accounts
+        if (item.get("username") or "").casefold() == expected_username.casefold()
+    ), {})
+    instagram_id = str(account.get("id", ""))
+    if not re.fullmatch(r"[0-9]+", instagram_id):
+        raise ValueError("O token não deu acesso ao perfil de Instagram configurado no site.")
+
+    result = graph_get(token, f"{instagram_id}/media", {
+        "fields": "media_type,media_product_type,media_url,thumbnail_url,permalink",
+        "limit": 50,
+    })
     if not isinstance(result.get("data"), list):
         raise ValueError("Resposta sem lista de publicações")
-    entries = [entry for post in result["data"] if (entry := photo_entry(post))]
-    return entries[:20]
+    entries = [entry for post in result["data"] if (entry := gallery_entry(post))]
+    photos = [entry for entry in entries if entry["type"] == "photo"]
+    videos = [entry for entry in entries if entry["type"] == "video"]
+    return photos[:20] + videos[:20]
 
 
 def main():
@@ -57,9 +83,17 @@ def main():
         return
 
     try:
-        entries = fetch_gallery(token)
-    except (URLError, TimeoutError, ValueError, OSError):
-        print("Falha ao consultar o Instagram. Verifique o token e a permissão instagram_business_basic.", file=sys.stderr)
+        config = (output.parent.parent / "assets/config.js").read_text(encoding="utf-8")
+        profile = re.search(r"""\binstagram\s*:\s*["']https://www\.instagram\.com/([\w.]+)/?["']""", config)
+        if not profile:
+            raise ValueError("Preencha a URL pública do perfil em assets/config.js.")
+        account_id = os.environ.get("INSTAGRAM_ACCOUNT_ID", "").strip()
+        entries = fetch_gallery(token, profile[1], account_id)
+    except ValueError as error:
+        print(f"Falha ao montar a galeria do Instagram: {error}", file=sys.stderr)
+        raise SystemExit(1) from None
+    except (URLError, TimeoutError, OSError):
+        print("Falha ao consultar o Instagram. Verifique o token do Login Unificado e a permissão instagram_basic.", file=sys.stderr)
         raise SystemExit(1) from None
 
     output.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

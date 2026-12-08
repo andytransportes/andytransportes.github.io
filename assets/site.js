@@ -113,19 +113,24 @@ document.querySelectorAll('a[data-wa]').forEach(link => {
 });
 
 const leadFormId = 'contato-whatsapp-andy';
-const listmonkConfigured = /^https:\/\//i.test(cfg.listmonkWebhook || '') && !!cfg.turnstileSiteKey?.trim();
+const configuredWebhooks = Array.isArray(cfg.listmonkWebhook) ? cfg.listmonkWebhook : [cfg.listmonkWebhook];
+const listmonkWebhooks = [...new Set(configuredWebhooks
+  .filter(url => typeof url === 'string')
+  .map(url => url.trim())
+  .filter(url => /^https:\/\//i.test(url)))];
+const listmonkConfigured = listmonkWebhooks.length > 0 && !!cfg.turnstileSiteKey?.trim();
 
 function loadTurnstile() {
   return new Promise((resolve, reject) => {
     if (window.turnstile?.render) {
-      window.turnstile.ready(resolve);
+      resolve();
       return;
     }
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.async = true;
     script.onload = () => {
-      if (window.turnstile?.ready) window.turnstile.ready(resolve);
+      if (window.turnstile?.render) resolve();
       else reject(new Error('Script do Turnstile indisponível.'));
     };
     script.onerror = () => reject(new Error('Não foi possível carregar o Turnstile.'));
@@ -173,22 +178,28 @@ function getTurnstileToken(container, signal, turnstileReady) {
   });
 }
 
-async function sendQuoteLead(name, email, turnstileContainer, turnstileReady) {
+async function tryQuoteLeadEndpoint(endpoint, name, email, turnstileContainer, turnstileReady) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  let timeout = setTimeout(() => controller.abort(), 30_000);
   try {
     const turnstileToken = await getTurnstileToken(turnstileContainer, controller.signal, turnstileReady);
-    const response = await fetch(cfg.listmonkWebhook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ form: leadFormId, name, email, turnstileToken }),
-      signal: controller.signal,
-      credentials: 'omit',
-      redirect: 'error'
-    });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || result?.ok !== true) {
-      throw new Error('O endpoint não confirmou o cadastro (HTTP ' + response.status + ').');
+    clearTimeout(timeout);
+    timeout = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: leadFormId, name, email, turnstileToken }),
+        signal: controller.signal,
+        credentials: 'omit',
+        redirect: 'error'
+      });
+      if (response.status >= 500 || response.status === 408 || response.status === 424) return false;
+      if (!response.ok) return true;
+      const result = await response.json();
+      return typeof result?.ok === 'boolean';
+    } catch {
+      return false;
     }
   } finally {
     clearTimeout(timeout);
@@ -205,6 +216,7 @@ if (quoteForm) {
   const country = quoteForm.elements.namedItem('country');
   const name = quoteForm.elements.namedItem('name');
   const phone = quoteForm.elements.namedItem('phone');
+  const quoteParams = new URLSearchParams(location.search);
   const turnstileReady = whatsappConfigured && listmonkConfigured
     ? loadTurnstile().then(() => true, () => false)
     : null;
@@ -248,7 +260,7 @@ if (quoteForm) {
       return [label, value];
     });
 
-    const service = (new URLSearchParams(location.search).get('servico') || '').trim().slice(0, 180);
+    const service = (quoteParams.get('servico') || '').trim().slice(0, 180);
     const greeting = service
       ? 'Olá! Gostaria de solicitar um orçamento para ' + service + '.'
       : 'Olá! Gostaria de solicitar um orçamento.';
@@ -263,10 +275,15 @@ if (quoteForm) {
     try {
       if (turnstileReady) {
         progress.hidden = false;
-        await sendQuoteLead(fields.get('name').trim(), fields.get('email').trim(), turnstileContainer, turnstileReady);
+        for (const endpoint of listmonkWebhooks) {
+          const endpointResponded = await tryQuoteLeadEndpoint(
+            endpoint, fields.get('name').trim(), fields.get('email').trim(), turnstileContainer, turnstileReady
+          );
+          if (endpointResponded) break;
+        }
       }
-    } catch (error) {
-      console.warn('Cadastro de orçamento não confirmado:', error.message);
+    } catch {
+      // O visitante ainda pode enviar o orçamento pelo WhatsApp.
     } finally {
       location.assign(whatsapp);
     }
@@ -298,51 +315,52 @@ function instagramPost(url) {
   return /^https:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([\w-]+)\/?(?:\?[^#]*)?$/.exec(url || '');
 }
 
-function galleryFigure(item, allowEmbed) {
+function galleryFigure(item, video = false) {
   const post = instagramPost(item.instagramUrl);
   const postUrl = post && 'https://www.instagram.com/' + post[1] + '/' + post[2] + '/';
-  if (!item.src && !(allowEmbed && postUrl)) return null;
-
   const figure = document.createElement('figure');
-  const caption = document.createElement('figcaption');
-  if (item.caption) {
-    const label = document.createElement('span');
-    if (allowEmbed && item.src) label.setAttribute('itemprop', 'caption');
-    label.textContent = item.caption;
-    caption.append(label);
-  }
-
-  if (item.src) {
-    if (allowEmbed) {
-      figure.setAttribute('itemprop', 'image');
-      figure.setAttribute('itemscope', '');
-      figure.setAttribute('itemtype', 'https://schema.org/ImageObject');
-    }
-    const image = document.createElement('img');
-    image.src = new URL(item.src, siteUrl);
-    if (allowEmbed) image.setAttribute('itemprop', 'contentUrl');
-    image.alt = item.alt || '';
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    figure.append(image);
-  } else {
-    const embed = document.createElement('iframe');
-    embed.src = postUrl + 'embed/';
-    embed.title = item.caption || 'Publicação no Instagram';
-    embed.loading = 'lazy';
-    figure.append(embed);
-  }
-
-  if (postUrl) {
-    const link = document.createElement('a');
+  const link = postUrl ? document.createElement('a') : null;
+  if (link) {
     link.href = postUrl;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = 'Ver no Instagram';
-    caption.append(' ', link);
   }
-  if (caption.textContent.trim()) figure.append(caption);
-  return figure;
+
+  if (video && item.videoUrl) {
+    const player = document.createElement('video');
+    player.src = item.videoUrl;
+    if (item.src) player.poster = item.src;
+    player.controls = true;
+    player.preload = 'none';
+    player.playsInline = true;
+    player.setAttribute('aria-label', item.alt || 'Vídeo da Andy Transportes');
+    figure.append(player);
+    if (link) {
+      link.textContent = 'Ver vídeo no Instagram';
+      figure.append(link);
+    }
+  } else if (item.src) {
+    const image = document.createElement('img');
+    image.src = new URL(item.src, siteUrl);
+    image.alt = item.alt || (link ? 'Foto da Andy Transportes no Instagram' : '');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    if (link) {
+      link.append(image);
+      figure.append(link);
+    } else {
+      figure.append(image);
+    }
+  } else if (link) {
+    const embed = document.createElement('iframe');
+    embed.src = postUrl + 'embed/';
+    embed.title = video ? 'Vídeo da Andy Transportes no Instagram' : 'Foto da Andy Transportes no Instagram';
+    embed.loading = 'lazy';
+    figure.append(embed);
+    link.textContent = video ? 'Ver vídeo no Instagram' : 'Ver foto no Instagram';
+    figure.append(link);
+  }
+  return figure.hasChildNodes() ? figure : null;
 }
 
 function setupCarousel(gallery) {
@@ -381,21 +399,44 @@ function setupCarousel(gallery) {
   update();
 }
 
-async function renderGallery(id, file) {
-  const gallery = document.getElementById(id);
-  if (!gallery) return;
-  const isHome = id === 'home-gallery';
-  const instagram = isHome ? [] : await loadList('instagram-gallery.json').catch(() => []);
-  const items = instagram.length ? instagram : await loadList(file);
-  let renderedCount = 0;
-  for (const item of items) {
-    const figure = galleryFigure(item, !isHome);
-    if (!figure) continue;
-    renderedCount += 1;
-    gallery.append(figure);
+async function renderGalleries() {
+  const homeGallery = document.getElementById('home-gallery');
+  const photoGallery = document.getElementById('gallery');
+  const videoGallery = document.getElementById('gallery-videos');
+  if (!homeGallery && !photoGallery && !videoGallery) return;
+
+  const feed = await loadList('instagram-gallery.json').catch(() => []);
+  const instagram = Array.isArray(feed) ? feed : [];
+  const isVideo = item => item.type === 'video' || instagramPost(item.instagramUrl)?.[1] === 'reel';
+  const photos = instagram.filter(item => !isVideo(item));
+
+  if (homeGallery || photoGallery) {
+    const target = homeGallery || photoGallery;
+    const renderPhotos = items => items.map(item => {
+      const figure = galleryFigure(item);
+      const image = photoGallery && figure?.querySelector('img');
+      if (image) {
+        figure.setAttribute('itemprop', 'image');
+        figure.setAttribute('itemscope', '');
+        figure.setAttribute('itemtype', 'https://schema.org/ImageObject');
+        image.setAttribute('itemprop', 'contentUrl');
+      }
+      return figure;
+    }).filter(Boolean);
+    let figures = renderPhotos(homeGallery ? photos.filter(item => item.src) : photos);
+    if (!figures.length) {
+      const editorial = await loadList(homeGallery ? 'home-gallery.json' : 'gallery.json').catch(() => []);
+      figures = renderPhotos(editorial.filter(item => !isVideo(item)));
+    }
+    target.replaceChildren(...figures);
+    if (figures.length) document.querySelector('#gallery-empty')?.setAttribute('hidden', '');
+    if (homeGallery && figures.length > 1) setupCarousel(homeGallery);
   }
-  if (renderedCount) document.querySelector('#gallery-empty')?.setAttribute('hidden', '');
-  if (isHome && renderedCount > 1) setupCarousel(gallery);
+  if (videoGallery) {
+    const videos = instagram.filter(isVideo).map(item => galleryFigure(item, true)).filter(Boolean);
+    videoGallery.replaceChildren(...videos);
+    if (videos.length) document.querySelector('#gallery-videos-empty').hidden = true;
+  }
 }
 
 async function renderClients() {
@@ -422,8 +463,7 @@ async function renderClients() {
   }
 }
 
-renderGallery('gallery', 'gallery.json').catch(console.error);
-renderGallery('home-gallery', 'home-gallery.json').catch(console.error);
+renderGalleries().catch(console.error);
 renderClients().catch(console.error);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

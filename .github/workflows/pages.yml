@@ -34,6 +34,7 @@ jobs:
       - name: Sincronizar publicações
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: ${{ vars.INSTAGRAM_ACCOUNT_ID }}
         run: python3 .github/sync-instagram.py _site/data/instagram-gallery.json
       - uses: actions/upload-pages-artifact@v4
         with:

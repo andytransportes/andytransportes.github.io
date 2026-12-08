@@ -33,19 +33,12 @@ Acesse [http://127.0.0.1:8716/](http://127.0.0.1:8716/). As rotas de pasta, como
 ## Conteúdo editável
 
 - `data/clients.json` reúne os clientes em ordem alfabética. A propriedade `logo` aponta para um arquivo local.
-- `data/home-gallery.json` controla a seleção da home. Em telas amplas ela aparece em grade e em telas menores vira um carrossel. `data/gallery.json` controla a grade da página Galeria. Os arquivos aceitam uma entrada como `{"src":"assets/foto.webp","alt":"Descrição da foto","caption":"Operação"}`. Use `illustrative: true` nas imagens conceituais.
-- Na Galeria, adicione `instagramUrl` com o endereço de uma publicação ou Reel público. Com `src`, a imagem ganha um link para a publicação. Uma entrada sem `src` incorpora a publicação quando ela permite embeds. Essa seleção editorial serve de reserva para a galeria automática. A home usa sua própria lista com imagens.
+- `data/home-gallery.json` e `data/gallery.json` fornecem fotos de reserva para a home e a galeria. Use `src` para a imagem e `alt` para sua descrição alternativa. A home mostra uma grade em telas amplas e um carrossel em telas menores. Os cards de foto são exibidos sem títulos visíveis.
+- O feed conectado usa `type` para separar `photo` e `video`, `instagramUrl` para o link público, `src` para a foto ou a miniatura e `videoUrl` para reprodução na galeria. Quando a API fornece apenas o link público, a galeria tenta incorporar a publicação e oferece um link para abri-la no Instagram.
 
-## Fotos do acervo
+## Imagens da linha do tempo
 
-Em `sobre/index.html`, há dois elementos `figure.history-frame`. O primeiro fica à direita e o segundo à esquerda em telas amplas. Coloque os arquivos em `assets/imagens/` e insira uma imagem em cada `figure`. Troque a legenda provisória pela descrição da foto.
-
-```html
-<figure class="history-frame">
-  <img src="../assets/imagens/foto-do-acervo.webp" alt="Descrição da fotografia" loading="lazy">
-  <figcaption>Legenda da fotografia</figcaption>
-</figure>
-```
+A página `sobre/index.html` usa três ilustrações geradas em `assets/imagens/historia/`. Elas representam o Ford F-4000 da fase inicial, o Ford F-12000 durante a trajetória da Mugra e o Mercedes-Benz Accelo na fase Andy. Em telas amplas, as figuras alternam entre direita, esquerda e direita. No celular, cada figura aparece abaixo do texto. Para trocar uma ilustração por uma foto do acervo, atualize a imagem, as dimensões e o texto alternativo da figura correspondente.
 
 ## Configuração dos canais de orçamento
 
@@ -55,16 +48,19 @@ Edite `assets/config.js` na raiz do projeto.
 | --- | --- |
 | `whatsapp` | Número da empresa com DDI e DDD, apenas dígitos, por exemplo `5511999999999`. |
 | `instagram` | URL pública do perfil, por exemplo `https://www.instagram.com/nomedoperfil/`. Para a atualização automática da galeria, siga a seção abaixo. |
-| `listmonkWebhook` | Endpoint HTTPS de cadastro. O endereço do projeto é `https://brasuela.spousalspy.store/contato`. |
+| `listmonkWebhook` | Array de URLs HTTPS de cadastro, em ordem de preferência. O primeiro endereço é `https://brasuela.spousalspy.store/contato`. |
 | `turnstileSiteKey` | Chave pública do widget Cloudflare Turnstile. Autorize o hostname do site na configuração do widget. |
 
 O formulário envia ao webhook um `POST` com `Content-Type: application/json` e corpo `{"form":"contato-whatsapp-andy","name":"Nome","email":"nome@exemplo.com","turnstileToken":"TOKEN_TEMPORARIO"}`. Se o webhook estiver em outro domínio, configure o CORS para permitir a origem do site, os métodos `OPTIONS` e `POST` e o cabeçalho `Content-Type`. Para testar na prévia, inclua também `http://127.0.0.1:8716` nas origens permitidas.
 
 A ação do widget é `contato-whatsapp-andy`. O webhook deve validar o token e a ação com o Turnstile, escolher a lista pelo campo `form` e autenticar-se com o ListMonk. Um cadastro bem-sucedido deve retornar HTTP 2xx e JSON com `"ok": true`. Guarde as chaves secretas e a configuração da lista no servidor. Veja a [API de assinantes do ListMonk](https://listmonk.app/docs/apis/subscribers/).
 
-Em cada envio do orçamento, com endpoint HTTPS e chave pública do Turnstile configurados, o formulário tenta registrar nome e e-mail e encaminha o visitante ao WhatsApp. A estrela SVG aparece durante a verificação e a requisição, com limite total de cinco segundos. O WhatsApp abre após sucesso, erro ou timeout. No desktop o destino é o WhatsApp Web e no celular é a conversa do WhatsApp. O visitante pode anexar fotos pela conversa.
+Em cada envio, o formulário começa pela primeira URL de `listmonkWebhook`. Em caso de falha de rede, CORS, timeout, HTTP 408, 424, 5xx ou resposta de sucesso fora do formato esperado, tenta a próxima URL com um novo token do Turnstile. Uma resposta válida encerra a tentativa. Uma rejeição explícita do cadastro, como HTTP 403 ou 409, também encerra a tentativa. Cada URL precisa autorizar a origem do site, validar o mesmo widget e encaminhar o formulário à mesma lista. O cadastro deve aceitar reenvios sem duplicar assinantes, pois uma requisição pode ser concluída no servidor mesmo que a resposta se perca.
 
-Para verificar o cadastro, abra a aba **Rede** das ferramentas do navegador, mantenha o registro durante a navegação e filtre por `contato`. A resposta esperada do `OPTIONS` é 2xx com CORS para a origem da página, seguida do `POST` com HTTP 2xx e `"ok": true`. A origem publicada é `https://andytransportes.github.io`. O widget usa o modo `interaction-only` e só aparece quando a Cloudflare exige interação.
+A estrela SVG aparece durante a tentativa, com até 30 segundos para cada verificação do Turnstile e até dez segundos para cada POST. O WhatsApp abre após a conclusão das tentativas. No desktop o destino é o WhatsApp Web e no celular é a conversa do WhatsApp. O visitante pode anexar fotos pela conversa.
+
+Para verificar o cadastro, abra a aba **Rede** das ferramentas do navegador, mantenha o registro durante a navegação e filtre por `contato`. A resposta esperada do `OPTIONS` é 2xx com CORS para a origem da página, seguida do `POST` com HTTP 2xx e `"ok": true`. A origem publicada é `https://andytransportes.github.io`. Na prévia em `http://127.0.0.1:8716`, o CORS usa a origem completa, com protocolo e porta. O widget e a lista de hostnames retornados pelo Turnstile que o backend aceita devem permitir `127.0.0.1` sem porta. Use uma configuração de desenvolvimento separada quando possível. O widget usa o modo `interaction-only` e só aparece quando a Cloudflare exige interação.
+
 
 ## Layout responsivo
 
@@ -93,12 +89,12 @@ O CSS amplia os alvos de toque em dispositivos com ponteiro impreciso e respeita
 
 ## Galeria automática do Instagram
 
-1. Crie o perfil público da Andy, converta-o em conta profissional e cadastre a URL do perfil no campo `instagram` de `assets/config.js`. Esse campo ativa o link público.
-2. No [Meta for Developers](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/), configure um app com **Instagram API with Instagram Login**, autorize a conta da empresa com a permissão `instagram_business_basic` e obtenha um token de longa duração para essa conta.
-3. No repositório GitHub, abra **Settings → Secrets and variables → Actions → New repository secret**. Salve o token com o nome `INSTAGRAM_ACCESS_TOKEN`. O token fica no GitHub Actions.
+1. Use o perfil profissional público informado em `assets/config.js`. Esse campo ativa o link público e permite conferir se o token pertence à conta certa.
+2. No [Meta for Developers](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started), abra **Gerencie mensagens e conteúdo no Instagram → Configuração da API com login unificado → Gerar token de acesso**. Adicione a conta profissional da Andy, aceite o convite de testador no Instagram e gere o token. A permissão de leitura é `instagram_basic`.
+3. No repositório GitHub, abra **Settings → Secrets and variables → Actions → New repository secret**. Salve o token com o nome `INSTAGRAM_ACCESS_TOKEN`. O token fica no GitHub Actions. O workflow identifica o perfil entre as contas autorizadas. Se precisar fixar o ID numérico, use a variável de repositório `INSTAGRAM_ACCOUNT_ID` na aba **Variables**.
 4. Em **Settings → Pages → Build and deployment → Source**, selecione **GitHub Actions**. Na aba **Actions**, execute **Publicar site e atualizar Instagram → Run workflow** para testar a primeira sincronização. A automação também é acionada em pushes para `main` e tem uma execução programada a cada hora.
 
-O workflow gera `data/instagram-gallery.json` no artefato publicado com até 20 publicações recentes, incluindo capas de vídeos quando disponíveis. A galeria usa a lista editorial enquanto o feed estiver vazio. Se a API retornar erro, a execução falha e a versão publicada anterior continua no ar. Renove o token antes da expiração e atualize o secret no GitHub. Na prévia Python local, o arquivo de feed vem vazio e a grade usa as imagens editoriais.
+O workflow gera `data/instagram-gallery.json` com até 20 fotos e 20 vídeos entre as publicações consultadas. As fotos alimentam a home e a seção Fotos. Os Reels e outros vídeos vão para a seção Vídeos da galeria. A home e a galeria exibem fotos editoriais enquanto o feed de fotos estiver vazio. Se a API retornar erro, a execução falha e a versão publicada anterior continua no ar. Renove o token antes da expiração e atualize o secret no GitHub. Na prévia Python local, o arquivo de feed vem vazio e a grade usa as imagens editoriais.
 
 ## Antes de publicar
 - Configure os canais de orçamento e valide o webhook do ListMonk.
@@ -106,7 +102,7 @@ O workflow gera `data/instagram-gallery.json` no artefato publicado com até 20 
 - Substitua as ilustrações de operações pelas fotos que a empresa escolher para a home e a galeria.
 - A imagem hero é ilustrativa gerada por IA, não registro de operação.
 - Confirme as capacidades da frota antes de acrescentar especificações técnicas.
-- Configure domínio, URLs canônicas, sitemap, OG image e GA4 após definir endereço final.
+- Revise as URLs canônicas ao mudar o domínio. Configure sitemap, OG image e GA4 conforme o endereço final.
 - Revise política de privacidade e licença da fonte original.
 - PWA com cache básico de home; teste instalação em dispositivos reais.
 
@@ -114,7 +110,7 @@ O workflow gera `data/instagram-gallery.json` no artefato publicado com até 20 
 Envie os arquivos à raiz do repositório e selecione **GitHub Actions** como origem do Pages para usar a atualização automática descrita acima.
 
 ## v2
-CSS responsivo para 320–3840+ CSS px, navegação por teclado, breadcrumbs visíveis e JSON-LD estático em todas as páginas index.html. IDs e URLs relativos resolvem no domínio de publicação; após definir o domínio, configure URLs absolutas, canonical e sitemap. CNPJ informado pelo proprietário, não verificado. Endereço, telefone, área geográfica e razão social não informados: não inventar; adicionar PostalAddress, ContactPoint e areaServed após confirmação. Clientes representados por ItemList contextual, não por relações Schema.org inexistentes. Article somente na história. Validar no Schema Markup Validator após publicação; não há garantia de rich results. Testar TVs reais e controle remoto.
+CSS responsivo para 320–3840+ CSS px, navegação por teclado, breadcrumbs visíveis e JSON-LD estático em todas as páginas index.html. IDs relativos resolvem no domínio de publicação. As URLs canônicas e dos breadcrumbs apontam ao GitHub Pages. CNPJ informado pelo proprietário, não verificado. Endereço, telefone, área geográfica e razão social não informados: não inventar; adicionar PostalAddress, ContactPoint e areaServed após confirmação. Clientes representados por ItemList contextual, não por relações Schema.org inexistentes. Article somente na história. Validar no Schema Markup Validator após publicação; não há garantia de rich results. Testar TVs reais e controle remoto.
 
 
 ## Dados estruturados

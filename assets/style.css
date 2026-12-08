@@ -256,8 +256,20 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 #gallery, #home-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #gallery figure, #home-gallery figure { min-width: 0; }
 #gallery img, #home-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-#gallery figcaption, #home-gallery figcaption { font-size: .9em; margin-top: 6px; }
 #gallery iframe { display: block; width: 100%; height: 500px; border: 1px solid #dce5eb; border-radius: 8px; }
+#gallery-videos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+#gallery-videos figure { width: 100%; max-width: 360px; min-width: 0; justify-self: center; }
+#gallery-videos video,
+#gallery-videos iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: 8px;
+  background: #10263d;
+}
+#gallery-videos video { object-fit: contain; }
+#gallery-videos figure > a { display: inline-block; margin-block-start: 6px; }
 .gallery-controls { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 12px; }
 .gallery-controls button {
   min-height: 44px;
