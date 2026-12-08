@@ -69,7 +69,9 @@ def fetch_gallery(token, expected_username, account_id=""):
     })
     if not isinstance(result.get("data"), list):
         raise ValueError("Resposta sem lista de publicações")
-    entries = [entry for post in result["data"] if (entry := gallery_entry(post))]
+    posts = result["data"]
+    entries = [entry for post in posts if (entry := gallery_entry(post))]
+    print(f"Publicações retornadas pela Meta: {len(posts)} | Fora do formato da galeria: {len(posts) - len(entries)}")
     photos = [entry for entry in entries if entry["type"] == "photo"]
     videos = [entry for entry in entries if entry["type"] == "video"]
     return photos[:20] + videos[:20]
