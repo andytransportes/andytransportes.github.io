@@ -9,6 +9,15 @@ window.ANDY = {
   googleAnalyticsId: "",
   googleTagManagerId: "GTM-T9Q32R89",
   clarityProjectId: "",
+  // Bloco responsivo compartilhado pelo orçamento e pelas páginas individuais de serviço.
+  adSenseClient: "ca-pub-5142881822696003",
+  adSenseSlot: "7674410966",
+  adSenseExcludedCities: [],
+  // Provedores HTTPS de cidade por IP, na ordem de tentativa.
+  adSenseLocationEndpoints: [
+    "https://get.geojs.io/v1/ip/geo.json",
+    "https://free.freeipapi.com/api/v1/json"
+  ],
   // Endpoints HTTPS de inscrição no ListMonk, em ordem de preferência.
   listmonkWebhook: [
     "https://brasuela.spousalspy.store/contato"

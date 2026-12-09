@@ -39,7 +39,20 @@ body > header .nav > a { padding-block: clamp(10px, 1vw, 24px); }
 }
 
 .service-steps { padding: 0; list-style: none; }
-.service-related-cards > article > .card { display: block; height: 100%; }
+.service-related-cards > article > .card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+.service-related-cards img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.service-related-card-body { padding: clamp(16px, 2vw, 25px); }
+.service-related-card-body h3 { margin-block-start: 0; }
 
 .consent-panel {
   position: fixed;
@@ -245,7 +258,9 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 .home-text-link:is(:hover, :focus-visible) {
   background-size: 100% 3px;
 }
-.home-cta:is(:hover, :focus-visible) {
+.home-cta:is(:hover, :focus-visible),
+.gallery-cta:is(:hover, :focus-visible),
+.service-support a.btn[data-wa]:is(:hover, :focus-visible) {
   text-decoration: none;
   background-image: linear-gradient(to right, var(--divider-on-blue));
   background-position: bottom;
@@ -304,6 +319,10 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 }
 #gallery-videos video { object-fit: contain; }
 #gallery-videos figure > a { display: inline-block; margin-block-start: 6px; }
+.gallery-cta { margin-block-start: 20px; }
+@media (max-width: 600px) {
+  #gallery-videos { grid-template-columns: minmax(0, 1fr); }
+}
 .gallery-controls { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 12px; }
 .gallery-controls button {
   min-height: 44px;
@@ -334,8 +353,7 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
 .floating svg { width: 1.65em; height: 1.65em; }
 
 @media (max-width: 1023px) {
-  #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #home-gallery {
+  :is(#gallery, #home-gallery) {
     position: relative;
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -344,15 +362,14 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
     scroll-snap-type: x mandatory;
     padding-bottom: 12px;
   }
-  #home-gallery figure { scroll-snap-align: start; }
+  :is(#gallery, #home-gallery) figure { scroll-snap-align: start; }
 }
 @media (max-width: 720px) {
   .history-feature, .sector-detail { grid-template-columns: minmax(0, 1fr); }
-  #home-gallery { grid-auto-columns: 65%; }
+  :is(#gallery, #home-gallery) { grid-auto-columns: 65%; }
 }
 @media (max-width: 520px) {
-  #gallery { grid-template-columns: minmax(0, 1fr); }
-  #home-gallery { grid-auto-columns: 86%; }
+  :is(#gallery, #home-gallery) { grid-auto-columns: 86%; }
   .floating { width: 54px; height: 54px; padding: 0; }
   .floating span { display: none; }
   .floating svg { width: 31px; height: 31px; }
@@ -458,7 +475,10 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
   background-size: 100% 3px;
 }
 
-:is(.privacy-content, .full-width-content) > p { max-width: none; }
+.privacy-content > p,
+.full-width-content > p,
+.service-detail .section > p,
+.service-detail .intro p { max-width: none; }
 .sector-index > div { min-width: 0; scroll-margin-top: 155px; }
 .sector-index .segment-photo { height: 100%; }
 .sector-summary { padding: 18px 22px; }
@@ -490,6 +510,9 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
   gap: .5em;
 }
 .quote-social-links span[aria-hidden="true"] { width: 1.4em; text-align: center; }
+.quote-ad { margin-block-start: clamp(28px, 4vw, 56px); width: 100%; }
+.service-ad { padding-block: clamp(12px, 2vw, 28px); }
+.site-ad .adsbygoogle { display: block; width: 100%; }
 @media (max-width: 900px) {
   .quote-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .quote-social { padding-block-start: 0; }

@@ -13,7 +13,9 @@
 - [ ] Conferir o formulário de orçamento publicado em celular e desktop.
 - [x] Implementar Consent Mode v2 no modo básico para medição, com aceite, recusa e alteração da escolha.
 - [ ] Configurar os IDs de GA4, GTM e Clarity que serão usados e testar os sinais com as tags reais.
-- [ ] Quando o AdSense for habilitado, configurar a preferência de publicidade e limitar a tag ao orçamento e às páginas individuais de serviço.
+- [x] Gerar o sitemap a partir das URLs canônicas durante a publicação e apontá-lo no `robots.txt`.
+- [ ] Publicar e enviar o sitemap no Search Console. Importar a propriedade no Bing Webmaster Tools e verificar o cadastro no Yandex e no Naver, se a empresa quiser acompanhar esses buscadores.
+- [x] Configurar a preferência de publicidade e limitar o bloco responsivo do AdSense ao orçamento e às páginas individuais de serviço.
 
 ### Hierarquia e semântica HTML
 

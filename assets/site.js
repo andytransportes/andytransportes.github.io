@@ -337,7 +337,9 @@ if (quoteForm) {
 
 if (/^https:\/\/www\.instagram\.com\/[\w.]+\/?$/.test(cfg.instagram || '')) {
   document.querySelectorAll('[data-instagram]').forEach(link => {
-    link.href = cfg.instagram;
+    link.href = link.dataset.instagram === 'reels'
+      ? cfg.instagram.replace(/\/?$/, '/reels/')
+      : cfg.instagram;
     link.hidden = false;
     link.relList.add('noopener');
   });
@@ -410,7 +412,7 @@ function galleryFigure(item, video = false) {
 }
 
 function setupCarousel(gallery) {
-  const controls = document.querySelector('#home-gallery-controls');
+  const controls = document.getElementById(gallery.id + '-controls');
   const buttons = [...controls.querySelectorAll('button')];
   const carousel = matchMedia('(max-width: 1023px)');
   function update() {
@@ -474,9 +476,9 @@ async function renderGalleries() {
       const editorial = await loadList(homeGallery ? 'home-gallery.json' : 'gallery.json').catch(() => []);
       figures = renderPhotos(editorial.filter(item => !isVideo(item)));
     }
-    target.replaceChildren(...figures);
+    target.replaceChildren(...(photoGallery ? figures.slice(0, 12) : figures));
     if (figures.length) document.querySelector('#gallery-empty')?.setAttribute('hidden', '');
-    if (homeGallery && figures.length > 1) setupCarousel(homeGallery);
+    if (figures.length > 1) setupCarousel(target);
   }
   if (videoGallery) {
     const videos = instagram.filter(isVideo).map(item => galleryFigure(item, true)).filter(Boolean);

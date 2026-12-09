@@ -97,7 +97,22 @@ O site usa o Google Consent Mode v2 no modo básico. Analytics e Clarity só car
 
 Se usar GTM, publique apenas as tags de análise previstas nesta etapa. Configure o GA4 no GTM quando usar os dois IDs. Instale o Clarity pelo site ou pelo GTM, conforme a configuração escolhida. Para usar a integração nativa com a API de consentimento do Clarity, preencha `clarityProjectId` e mantenha essa tag fora do contêiner.
 
-O orçamento e sua verificação de segurança pelo Turnstile seguem o fluxo próprio, independentemente das preferências de análise. Quando houver AdSense, trate publicidade como uma escolha separada e restrinja a tag ao orçamento e às páginas individuais de serviço. O catálogo de serviços e as páginas de segmento ficam fora desse escopo.
+O orçamento e sua verificação de segurança pelo Turnstile seguem o fluxo próprio, independentemente das preferências de análise. A publicidade tem consentimento separado. O site limita a tag ao orçamento e às páginas individuais de serviço. O catálogo de serviços e as páginas de segmento ficam fora desse escopo.
+
+### Ativar GA4 e Microsoft Clarity
+
+- No [Google Analytics](https://support.google.com/analytics/answer/12270356), obtenha o ID de medição `G-…` em **Administrador → Fluxos de dados → Web** e preencha `googleAnalyticsId`.
+- No [Microsoft Clarity](https://learn.microsoft.com/en-us/clarity/setup-and-installation/getting-started), crie um projeto para o site, obtenha seu ID em **Settings → Setup** e preencha `clarityProjectId`.
+- Com a instalação direta, deixe `googleTagManagerId` vazio. Se passar a usar GTM, configure o GA4 no contêiner para evitar duplicação.
+- Após publicar, confira a página sem aceite, com aceite e após revogação no navegador. Valide o tráfego consentido no GA4 e no Clarity.
+
+### Bloco responsivo do AdSense
+
+Crie um bloco **Display → Responsivo** no AdSense e preencha `adSenseSlot` com o valor de `data-ad-slot`. O ID de editor fica em `adSenseClient`. O site usa o mesmo bloco manual abaixo de **Outros canais** no orçamento e como primeira seção do conteúdo complementar nas páginas individuais de serviço, depois do aceite separado para publicidade. O código solicita anúncios não personalizados e deixa o redimensionamento e as mudanças de orientação a cargo do AdSense. Mantenha os anúncios automáticos desativados se quiser controlar os locais pelo código do site.
+
+- `adSenseExcludedCities` contém nomes de cidades, como `["São Paulo", "São Bernardo do Campo"]`. A comparação ignora acentos, caixa e espaços excedentes.
+- `adSenseLocationEndpoints` contém URLs HTTPS de APIs públicas de cidade por IP, em ordem de preferência. Elas precisam aceitar CORS e devolver JSON com `city` ou `cityName`. Cada tentativa tem até dois segundos. As consultas ocorrem após o aceite de publicidade e somente se houver uma exclusão cadastrada. A cidade não fica armazenada no navegador. Se nenhuma URL retornar uma cidade, o bloco é omitido.
+- O primeiro provedor é [GeoJS](https://www.geojs.io/docs/v1/endpoints/geo/). A reserva é [Free IP API](https://freeipapi.com/docs/api-reference/api-introduction). Cada provedor recebe o IP da conexão quando consultado. A localização por IP é aproximada.
 
 ## Galeria automática do Instagram
 
@@ -114,12 +129,20 @@ O workflow gera `data/instagram-gallery.json` com até 20 fotos e 20 vídeos ent
 - Substitua as ilustrações de operações pelas fotos que a empresa escolher para a home e a galeria.
 - A imagem hero é ilustrativa gerada por IA, não registro de operação.
 - Confirme as capacidades da frota antes de acrescentar especificações técnicas.
-- Revise as URLs canônicas ao mudar o domínio. Configure sitemap, OG image e GA4 conforme o endereço final.
+- Revise as URLs canônicas ao mudar o domínio. Configure OG image e GA4 conforme o endereço final.
 - Revise política de privacidade e licença da fonte original.
 - PWA com cache básico de home; teste instalação em dispositivos reais.
 
 ## Publicação
 Envie os arquivos à raiz do repositório e selecione **GitHub Actions** como origem do Pages para usar a atualização automática descrita acima.
+
+### Sitemap e mecanismos de busca
+
+O workflow gera `/sitemap.xml` a partir das URLs canônicas das páginas incluídas no artefato. O `robots.txt` anuncia esse endereço aos rastreadores.
+
+- **Google Search Console:** verifique a propriedade de prefixo do URL e envie `sitemap.xml` no relatório **Sitemaps**. [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- **Bing Webmaster Tools:** importe a propriedade verificada do Search Console ou siga a verificação do Bing e envie o mesmo sitemap. Considere IndexNow para notificações de mudanças no Bing e nos mecanismos participantes. [Verificação do Bing](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b) · [IndexNow](https://www.bing.com/webmasters/help/URL-Submission-62f2860b)
+- **Yandex Webmaster e Naver Search Advisor:** adicione o site nas respectivas contas, verifique a propriedade e envie o sitemap. [Yandex](https://www.yandex.com/support/webmaster/en/service/rights.html) · [Naver](https://searchadvisor.naver.com/guide/faq-start-register)
 
 ## v2
 CSS responsivo para 320–3840+ CSS px, navegação por teclado, breadcrumbs visíveis e JSON-LD estático em todas as páginas index.html. IDs relativos resolvem no domínio de publicação. As URLs canônicas e dos breadcrumbs apontam ao GitHub Pages. CNPJ informado pelo proprietário, não verificado. Endereço, telefone, área geográfica e razão social não informados: não inventar; adicionar PostalAddress, ContactPoint e areaServed após confirmação. Clientes representados por ItemList contextual, não por relações Schema.org inexistentes. Article somente na história. Validar no Schema Markup Validator após publicação; não há garantia de rich results. Testar TVs reais e controle remoto.
