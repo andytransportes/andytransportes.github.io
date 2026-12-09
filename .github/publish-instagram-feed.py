@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -11,6 +12,13 @@ from urllib.request import Request, urlopen
 GRAPH = "https://graph.facebook.com/v27.0"
 IMAGE_BASE = "https://andytransportes.github.io/assets/imagens/instagram-feed/"
 USERNAME = "andytransportesoficial"
+
+
+class MetaError(RuntimeError):
+    def __init__(self, status, details):
+        self.code = details.get("code")
+        self.subcode = details.get("error_subcode")
+        super().__init__(f"Meta respondeu HTTP {status} (código {self.code}, subcódigo {self.subcode}).")
 
 
 def graph(path, params, token, *, post=False):
@@ -26,10 +34,7 @@ def graph(path, params, token, *, post=False):
             return json.load(response)
     except HTTPError as error:
         details = json.load(error).get("error", {})
-        raise RuntimeError(
-            f"Meta respondeu HTTP {error.code} "
-            f"(código {details.get('code')}, subcódigo {details.get('error_subcode')})."
-        ) from None
+        raise MetaError(error.code, details) from None
 
 
 def existing_captions(account_id, token):
@@ -45,6 +50,23 @@ def existing_captions(account_id, token):
         if not paging.get("next"):
             return captions
         cursor = paging["cursors"]["after"]
+
+
+def publish_container(account_id, container_id, token):
+    for _ in range(15):
+        status = graph(container_id, {"fields": "status_code"}, token)["status_code"]
+        if status == "FINISHED":
+            try:
+                return graph(f"{account_id}/media_publish", {
+                    "creation_id": container_id,
+                }, token, post=True)
+            except MetaError as error:
+                if (error.code, error.subcode) != (9007, 2207027):
+                    raise
+        elif status != "IN_PROGRESS":
+            raise RuntimeError(f"Estado inesperado do contêiner da Meta: {status}.")
+        time.sleep(4)
+    raise RuntimeError("A Meta ainda não disponibilizou a imagem para publicação.")
 
 
 def main():
@@ -73,9 +95,7 @@ def main():
             "image_url": IMAGE_BASE + row["file"],
             "caption": row["caption"],
         }, token, post=True)
-        media = graph(f"{account_id}/media_publish", {
-            "creation_id": container["id"],
-        }, token, post=True)
+        media = publish_container(account_id, container["id"], token)
         print(f"Publicado: {row['file']} | ID {media['id']}", flush=True)
 
 
