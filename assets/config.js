@@ -7,7 +7,7 @@ window.ANDY = {
   facebook: "https://web.facebook.com/andytransportes",
   // IDs opcionais de medição. Com GTM, configure a tag GA4 no contêiner.
   googleAnalyticsId: "",
-  googleTagManagerId: "",
+  googleTagManagerId: "GTM-5TBZZK8S",
   clarityProjectId: "",
   // Endpoints HTTPS de inscrição no ListMonk, em ordem de preferência.
   listmonkWebhook: [
