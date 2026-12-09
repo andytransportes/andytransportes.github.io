@@ -12,7 +12,11 @@ window.ANDY = {
   // Bloco responsivo compartilhado pelo orçamento e pelas páginas individuais de serviço.
   adSenseClient: "ca-pub-5142881822696003",
   adSenseSlot: "7674410966",
-  adSenseExcludedCities: [],
+  adSenseExcludedCities: [
+    'sao paulo',
+    'são paulo',
+    'sp'
+  ],
   // Provedores HTTPS de cidade por IP, na ordem de tentativa.
   adSenseLocationEndpoints: [
     "https://get.geojs.io/v1/ip/geo.json",
