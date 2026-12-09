@@ -458,7 +458,7 @@ body > header nav > a.btn:is(:hover, :focus-visible) {
   background-size: 100% 3px;
 }
 
-.privacy-content > p { max-width: none; }
+:is(.privacy-content, .full-width-content) > p { max-width: none; }
 .sector-index > div { min-width: 0; scroll-margin-top: 155px; }
 .sector-index .segment-photo { height: 100%; }
 .sector-summary { padding: 18px 22px; }
